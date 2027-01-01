@@ -613,56 +613,36 @@ Only proceed to Step 5 when all in-scope diagrams are present.
      ```
 4. **Confirm save**: Report full path relative to vault root
 
-### Step 5.5: Editorial Review Loop — MANDATORY
+### Step 5.5: Editorial Review — MANDATORY
 
-A freshly written note is a draft, not a deliverable. Before the note counts as final, run a **review-fix loop** with a sub-agent acting as a professional writer/editor.
+A freshly written note is a draft, not a deliverable. Before the note counts as final, run **one review round** with a sub-agent acting as a professional writer/editor, then apply the fixes.
 
 #### Reviewer setup
 
 - Dispatch a sub-agent (the host's general-purpose sub-agent) with the **absolute path** of the note just written. The reviewer MUST read the file itself — never hand it a summary or your own description of the note.
-- Do NOT tell the reviewer what you think of the note's quality. Give it only: the file path, the review dimensions, the required output format, and the hard constraints below.
+- Do NOT tell the reviewer what you think of the note's quality. Give it only: the file path, the checklist, the required output format, and the hard constraints below.
 
 #### What the reviewer checks
 
-| Dimension | Examples |
-|-----------|----------|
-| Errors | Wrong statements, broken logic, mislabeled diagram nodes, invalid Mermaid markup, malformed frontmatter / callouts / wikilinks |
-| Contradictions | Claims that conflict with each other or with the diagrams; inconsistent terminology |
-| Redundancy | Repeated points, restated paragraphs, filler that adds no information |
-| Clarity | Convoluted sentences, ambiguous wording, missing context a reader needs |
-
-#### Hard constraints for the reviewer — CRITICAL
-
-The reviewer must NOT:
-- Remove, summarize, or replace any Mermaid diagram — diagrams stay as full markup (see the Mermaid Diagram Inclusion Rule in Step 1)
-- Change technical facts or invent new content — it reports problems, it does not rewrite the note wholesale
-- Rewrite sections for which it identified no problem
+- **Critical** — factual or logical errors (wrong statements, broken logic, mislabeled diagram nodes); contradictions (claims that conflict with each other or with the diagrams; inconsistent terminology); broken syntax (invalid Mermaid markup, malformed frontmatter / callouts / wikilinks); missing diagrams
+- **Major** — redundancy (repeated points, restated paragraphs, filler that adds no information); unclear passages (convoluted sentences, ambiguous wording, missing context a reader needs); structural problems that hurt comprehension
+- **Minor** — style, wording, formatting nits
 
 #### Required reviewer output
 
-Group findings by severity, most severe first:
+Group findings by severity, most severe first. Each finding must name its location (heading or line), what is wrong, and a concrete suggested fix. No vague praise, no full rewrites.
 
-- **Critical** — factual or logical errors, contradictions, broken syntax, missing diagrams
-- **Major** — redundancy, unclear passages, structural problems that hurt comprehension
-- **Minor** — style, wording, formatting nits
+#### Rules
 
-Each finding must name its location (heading or line), what is wrong, and a concrete suggested fix. No vague praise, no full rewrites.
-
-#### Loop rules
-
-1. **Round 1**: dispatch the reviewer on the written note.
+1. **Review**: dispatch the reviewer on the written note.
 2. **Apply fixes**: fix every Critical and Major finding in the file. Fix Minor findings when the fix is safe and trivial; skip them otherwise.
-3. **Next round**: re-dispatch a reviewer on the updated file — prefer a fresh sub-agent so it is not anchored on its own previous output.
-4. **Stop** when the reviewer reports **no Critical or Major findings** (Minor-only or clean), or when **5 rounds** have completed — whichever comes first.
-5. **If 5 rounds complete with Critical or Major findings remaining**: do not silently accept. State what remains in the save confirmation and let the user decide (one more round vs. accept as-is) through the single continuation ask in Step 7.
+3. In the save confirmation, report a one-line summary of what changed, plus any Critical or Major finding left unfixed.
 
-Track the round count. In the save confirmation, report how many rounds ran and a one-line summary of what changed.
-
-Review is a **sub-task** — it does not end the session. Once the loop converges, continue to Step 6, then Step 7.
+Review is a **sub-task** — it does not end the session. Once the fixes are applied, continue to Step 6, then Step 7.
 
 ### Step 6: Update Index
 
-Run this only after the Step 5.5 review loop has converged.
+Run this only after the Step 5.5 review is done.
 
 If `{COACH_SAVE_ROOT}/_INDEX.md` exists, append an entry using wikilinks:
 
@@ -695,7 +675,7 @@ tags:
 
 ### Step 7: Post-Save Continuation — MANDATORY
 
-**After saving is complete (Steps 5, 5.5, and 6 done), you MUST immediately return to the coaching loop.** Confirm the save briefly — including the Step 5.5 round count and what the review changed — then call `ASK_TOOL` to continue:
+**After saving is complete (Steps 5, 5.5, and 6 done), you MUST immediately return to the coaching loop.** Confirm the save briefly — including what the Step 5.5 review changed — then call `ASK_TOOL` to continue:
 
 ```
 ASK_TOOL({
